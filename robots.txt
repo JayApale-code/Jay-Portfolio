@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://jayapale-code.github.io/Jay-Portfolio/sitemap.xml
