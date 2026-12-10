@@ -282,31 +282,40 @@ ul {
 /* PROFILE IMAGE */
 
 .hero-image {
-    flex: 0 0 390px;
+    flex: 0 0 450px;
     position: relative;
     animation: slideRight 1s ease;
 }
 
 .image-container {
     width: 100%;
-    height: 470px;
+    height: 550px;
     position: relative;
-    overflow: hidden;
-    border-radius: 15px;
-    border: 2px solid rgba(0, 191, 255, 0.5);
-    box-shadow: 0 0 35px rgba(0, 191, 255, 0.2);
+    overflow: visible;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    background: transparent;
 }
 
-.image-container img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center;
+.image-container img,
+.profile-sticker {
+    display: block;
+    width: 135%;
+    height: 135%;
+    max-width: none;
+    object-fit: contain;
+    object-position: center bottom;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    background: transparent;
+    transform: translate(-12%, -10%);
 }
 
 .image-glow {
     position: absolute;
-    inset: 10%;
+    inset: 15%;
     background: var(--primary);
     filter: blur(100px);
     opacity: 0.2;
@@ -325,6 +334,7 @@ ul {
     box-shadow: 0 5px 25px rgba(0, 0, 0, 0.3);
     font-size: 12px;
     animation: float 3s ease-in-out infinite;
+    z-index: 2;
 }
 
 .floating-card i {
@@ -341,27 +351,6 @@ ul {
     bottom: 40px;
     right: -45px;
     animation-delay: 1.5s;
-}
-
-
-/* SECTION HEADINGS */
-
-.section-label {
-    color: var(--primary);
-    font-size: 12px;
-    letter-spacing: 3px;
-    margin-bottom: 15px;
-    font-weight: 600;
-}
-
-.section-title {
-    font-size: clamp(32px, 5vw, 45px);
-    font-weight: 800;
-    margin-bottom: 45px;
-}
-
-.section-title span {
-    color: var(--primary);
 }
 
 
@@ -1072,19 +1061,25 @@ ul {
 ================================= */
 
 .education-grid {
-    max-width: 850px;
-    margin-top: 40px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 25px;
+    align-items: stretch;
+    width: 100%;
 }
 
 .education-card {
+    position: relative;
     display: flex;
+    flex-direction: column;
     align-items: flex-start;
-    gap: 25px;
-    padding: 35px;
-    background: #111c32;
-    border: 1px solid rgba(0,191,255,0.15);
-    border-radius: 14px;
-    transition: 0.35s;
+    width: 100%;
+    min-width: 0;
+    height: auto;
+    min-height: 280px;
+    padding: 30px;
+    box-sizing: border-box;
+    overflow-wrap: anywhere;
 }
 
 .education-card:hover {
@@ -1095,6 +1090,7 @@ ul {
 .education-icon {
     font-size: 35px;
     color: var(--primary);
+    margin-bottom: 18px;
 }
 
 .education-date {
@@ -1103,19 +1099,27 @@ ul {
     letter-spacing: 2px;
 }
 
+.education-content {
+    width: 100%;
+    min-width: 0;
+}
+
 .education-content h3 {
-    font-size: 23px;
+    font-size: 21px;
     margin: 12px 0;
+    overflow-wrap: anywhere;
 }
 
 .education-content h4 {
     color: var(--primary);
     margin-bottom: 12px;
+    overflow-wrap: anywhere;
 }
 
 .education-content p {
     color: var(--text);
     line-height: 1.8;
+    overflow-wrap: anywhere;
 }
 
 .education-status,
@@ -1129,7 +1133,27 @@ ul {
     font-size: 12px;
 }
 
+/* TABLET */
 
+@media (max-width: 900px) {
+    .education-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* MOBILE */
+
+@media (max-width: 600px) {
+    .education-grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+
+    .education-card {
+        min-height: auto;
+        padding: 25px;
+    }
+}
 /* =================================
    EXPERIENCE TIMELINE
 ================================= */
@@ -1302,4 +1326,43 @@ ul {
 #formStatus {
     margin-top: 15px;
     font-size: 14px;
+}
+/* EDUCATION RESPONSIVE DESIGN */
+
+@media (max-width: 900px) {
+    .education-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 600px) {
+    .education-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* FIX EDUCATION AND ACHIEVEMENTS OVERLAPPING */
+
+#education {
+    position: relative;
+    z-index: 1;
+    display: flow-root;
+    height: auto;
+    padding-bottom: 100px;
+}
+
+#achievements {
+    position: relative;
+    z-index: 2;
+    display: flow-root;
+    height: auto;
+    min-height: 400px;
+    margin-top: 0;
+    padding-top: 100px;
+    clear: both;
+}
+
+#achievements .container {
+    position: relative;
+    z-index: 2;
 }
