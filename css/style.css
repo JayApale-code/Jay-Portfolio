@@ -520,7 +520,7 @@ ul {
 
 .projects-grid {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 30px;
 }
 
@@ -575,6 +575,14 @@ ul {
 
 .finsight-android-preview {
     background: radial-gradient(circle at center, rgba(0, 230, 118, 0.2), transparent 65%), #0c1f24;
+}
+
+.famcura-preview {
+    background: radial-gradient(circle at center, rgba(20, 184, 166, 0.26), transparent 65%), #0a1f24;
+}
+
+.famcura-preview i {
+    color: #2dd4bf;
 }
 
 .project-content {
