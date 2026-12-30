@@ -23,6 +23,46 @@ body.hero-choreograph .hero .hero-char {
     transform: none !important;
 }
 
+/* Keep hero-name crisp underneath the particle morph while sibling elements prepare cleanly */
+body.hero-wave-prep .site-header,
+body.hero-wave-prep .hero-eyebrow-row,
+body.hero-wave-prep .hero-kicker,
+body.hero-wave-prep .hero-headline,
+body.hero-wave-prep .hero-role-row,
+body.hero-wave-prep .hero-lead,
+body.hero-wave-prep .hero-cta-group .btn,
+body.hero-wave-prep .hero-socials .social-link,
+body.hero-wave-prep .hero-visual .hero-3d-canvas,
+body.hero-wave-prep .hero-visual .orbit-ring,
+body.hero-wave-prep .hero-portrait-stage,
+body.hero-wave-prep .float-chip,
+body.hero-wave-prep .float-symbol,
+body.hero-wave-prep .scroll-cue {
+    will-change: transform, opacity;
+}
+
+/* Subtle one-time Cerulean/Rose shimmer sweep across primary buttons when wave lands */
+.hero-shimmer-once .btn-primary::after,
+.hero-shimmer-once .nav-cta::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(110deg, transparent 20%, rgba(255, 255, 255, 0.34) 50%, transparent 80%);
+    transform: translateX(-120%);
+    animation: heroBtnShimmer 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    pointer-events: none;
+}
+
+.hero-shimmer-once .btn-primary,
+.hero-shimmer-once .nav-cta {
+    overflow: hidden;
+}
+
+@keyframes heroBtnShimmer {
+    to { transform: translateX(120%); }
+}
+
 .intro-overlay {
     position: fixed;
     inset: 0;

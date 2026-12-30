@@ -79,7 +79,8 @@
 
     <!-- Styles -->
     <link rel="stylesheet" href="css/style.css?v=4">
-    <link rel="stylesheet" href="css/intro.css?v=9">
+    <link rel="stylesheet" href="css/intro.css?v=10">
+    <link rel="stylesheet" href="css/spatial3d.css?v=2">
 </head>
 <body class="intro-locked hero-choreograph">
     <!-- =========================================================
@@ -959,7 +960,20 @@
                     PROFESSIONAL <span class="gradient-word">JOURNEY.</span>
                 </h2>
 
-                <div class="timeline" id="experienceTimeline">
+                <div class="curved-timeline-wrap">
+                    <svg class="timeline-curve-svg" viewBox="0 0 140 600" preserveAspectRatio="none" aria-hidden="true">
+                        <defs>
+                            <linearGradient id="tlCurveGrad" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="#FF2D95"/>
+                                <stop offset="50%" stop-color="#007BA7"/>
+                                <stop offset="100%" stop-color="#19A2CF"/>
+                            </linearGradient>
+                        </defs>
+                        <path class="timeline-curve-bg" d="M 70 0 C 102 100, 38 200, 70 300 C 102 400, 38 500, 70 600"/>
+                        <path class="timeline-curve-draw" id="timelineCurveDraw" d="M 70 0 C 102 100, 38 200, 70 300 C 102 400, 38 500, 70 600"/>
+                    </svg>
+
+                    <div class="timeline" id="experienceTimeline">
                     <div class="timeline-rail" aria-hidden="true">
                         <span class="timeline-rail-fill" id="timelineRailFill"></span>
                     </div>
@@ -1014,6 +1028,7 @@
                             </div>
                         </div>
                     </article>
+                </div>
                 </div>
             </div>
         </section>
@@ -1222,6 +1237,8 @@
 
     <script src="js/script.js?v=2"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-    <script src="js/intro.js?v=9"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script src="js/intro.js?v=10"></script>
+    <script src="js/spatial3d.js?v=1"></script>
 </body>
 </html>
