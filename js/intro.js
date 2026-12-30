@@ -1,0 +1,475 @@
+/* =====================================================================
+   JAY A. APALE — CLEAN SIGNATURE PARTICLE MORPH INTRO
+   1. Outer-boundary neon contour reveal -> full-colour portrait (full headroom!)
+   2. Actual portrait pixels scatter outward organically into particles
+   3. Those EXACT SAME particles fly & rearrange directly into the real
+      #heroName ("JAY APALE") position & colours on the homepage!
+   4. Whole complete homepage smoothly dissolves in (zero sun, zero neon road!)
+===================================================================== */
+
+(function () {
+    "use strict";
+
+    const overlay = document.getElementById("introOverlay");
+    const replayBtn = document.getElementById("replayIntroBtn");
+    if (!overlay) return;
+
+    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const isMobile = window.innerWidth < 768;
+    const hasGsap = typeof window.gsap !== "undefined";
+
+    // Elements
+    const ambientRing = overlay.querySelector(".intro-ambient-ring");
+    const monogram = overlay.querySelector(".intro-monogram");
+    const wordJava = overlay.querySelector(".intro-word-java");
+    const wordDev = overlay.querySelector(".intro-word-dev");
+    const portraitWrap = overlay.querySelector(".intro-portrait-wrap");
+    const portraitAura = overlay.querySelector(".intro-portrait-aura");
+    const photoNeon = overlay.querySelector(".intro-photo-neon");
+    const photoReal = overlay.querySelector(".intro-photo-real");
+    const scanBeam = overlay.querySelector(".intro-scan-beam");
+    const introIdentity = overlay.querySelector(".intro-identity");
+    const introName = overlay.querySelector(".intro-name");
+    const introRole = overlay.querySelector(".intro-role");
+    const introTagline = overlay.querySelector(".intro-tagline");
+    const morphCanvas = document.getElementById("introMorphCanvas");
+    const timelineFill = document.getElementById("introTimelineFill");
+    const skipBtn = document.getElementById("introSkipBtn");
+    const heroNameEl = document.getElementById("heroName");
+    const mainHero = document.querySelector(".hero");
+
+    /* -----------------------------------------------------------------
+       1. REAL PHOTO -> PARTICLE SCATTER -> EXACT #heroName MORPH ENGINE
+    ----------------------------------------------------------------- */
+    let particles = [];
+    let morphRaf = null;
+    let morphPhase = "idle"; // "idle" | "ambient" | "scatter" | "assemble" | "hold"
+    let phaseStart = 0;
+    let cw = 0, ch = 0, dpr = 1;
+    let ambientMotes = [];
+
+    function sizeCanvas() {
+        if (!morphCanvas) return;
+        dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+        cw = window.innerWidth;
+        ch = window.innerHeight;
+        morphCanvas.width = cw * dpr;
+        morphCanvas.height = ch * dpr;
+        const ctx = morphCanvas.getContext("2d");
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function initAmbient() {
+        const count = isMobile ? 22 : 42;
+        ambientMotes = Array.from({ length: count }, (_, i) => ({
+            x: Math.random() * cw,
+            y: Math.random() * ch,
+            r: Math.random() * 1.4 + 0.4,
+            vx: (Math.random() - 0.5) * 0.22,
+            vy: -(Math.random() * 0.34 + 0.1),
+            a: Math.random() * 0.38 + 0.14,
+            col: i % 3 === 0 ? "255,45,149" : "0,123,167"
+        }));
+    }
+
+    function samplePortraitAndName() {
+        particles = [];
+        sizeCanvas();
+
+        const targetCount = isMobile ? 750 : 1450;
+
+        // A. Sample real pixel coordinates & colours from Jay's ACTUAL photo on screen
+        const pr = portraitWrap.getBoundingClientRect();
+        const photoOrigins = [];
+
+        if (photoReal && photoReal.complete && photoReal.naturalWidth > 0) {
+            const off = document.createElement("canvas");
+            const ow = isMobile ? 90 : 120;
+            const oh = Math.round(ow * (photoReal.naturalHeight / photoReal.naturalWidth));
+            off.width = ow;
+            off.height = oh;
+            const octx = off.getContext("2d", { willReadFrequently: true });
+            try {
+                octx.drawImage(photoReal, 0, 0, ow, oh);
+                const imgData = octx.getImageData(0, 0, ow, oh).data;
+                const step = isMobile ? 2 : 2;
+                for (let y = 0; y < oh; y += step) {
+                    const yn = y / oh;
+                    // Skip near-transparent bottom fade tail
+                    if (yn > 0.90) continue;
+                    for (let x = 0; x < ow; x += step) {
+                        const i = (y * ow + x) * 4;
+                        const a = imgData[i + 3];
+                        if (a > 120) {
+                            const r = imgData[i], g = imgData[i + 1], b = imgData[i + 2];
+                            photoOrigins.push({
+                                x: pr.left + (x / ow) * pr.width,
+                                y: pr.top + (y / oh) * pr.height,
+                                r, g, b
+                            });
+                        }
+                    }
+                }
+            } catch {
+                // Fallback if canvas ever tainted
+            }
+        }
+
+        // B. Sample EXACT target coordinates & brand colours of REAL #heroName ("JAY" / "APALE") on the homepage!
+        const nameTargets = [];
+        const offText = document.createElement("canvas");
+        offText.width = cw;
+        offText.height = ch;
+        const tctx = offText.getContext("2d", { willReadFrequently: true });
+
+        if (heroNameEl) {
+            const lines = heroNameEl.querySelectorAll(".name-line");
+            lines.forEach((line, lineIdx) => {
+                const text = line.textContent.trim().toUpperCase();
+                if (!text) return;
+                const rect = line.getBoundingClientRect();
+                const cs = window.getComputedStyle(line);
+                const fontSize = parseFloat(cs.fontSize) || (isMobile ? 58 : 112);
+
+                tctx.font = `700 ${fontSize}px 'Space Grotesk', system-ui, sans-serif`;
+                tctx.textBaseline = "middle";
+                tctx.textAlign = window.getComputedStyle(heroNameEl).textAlign === "center" ? "center" : "left";
+
+                const drawX = tctx.textAlign === "center" ? rect.left + rect.width / 2 : rect.left;
+                const drawY = rect.top + rect.height / 2;
+
+                if (lineIdx === 0) {
+                    tctx.fillStyle = "#F5F7FA";
+                } else {
+                    const grad = tctx.createLinearGradient(rect.left, rect.top, rect.left + rect.width, rect.bottom);
+                    grad.addColorStop(0, "#007BA7");
+                    grad.addColorStop(0.55, "#19A2CF");
+                    grad.addColorStop(1, "#FF2D95");
+                    tctx.fillStyle = grad;
+                }
+                tctx.fillText(text, drawX, drawY);
+            });
+        } else {
+            // Safe fallback centered
+            tctx.font = `700 ${isMobile ? 58 : 108}px 'Space Grotesk', system-ui, sans-serif`;
+            tctx.textAlign = "center";
+            tctx.textBaseline = "middle";
+            tctx.fillStyle = "#F5F7FA";
+            tctx.fillText("JAY", cw / 2, ch * 0.44);
+            tctx.fillStyle = "#007BA7";
+            tctx.fillText("APALE", cw / 2, ch * 0.56);
+        }
+
+        const tData = tctx.getImageData(0, 0, cw, ch).data;
+        const tStep = isMobile ? 4 : 4;
+        for (let y = 0; y < ch; y += tStep) {
+            for (let x = 0; x < cw; x += tStep) {
+                const i = (y * cw + x) * 4;
+                if (tData[i + 3] > 140) {
+                    nameTargets.push({
+                        x, y,
+                        r: tData[i],
+                        g: tData[i + 1],
+                        b: tData[i + 2]
+                    });
+                }
+            }
+        }
+
+        // Downsample deterministically to targetCount so performance is locked at 60fps
+        const shuffle = (arr) => {
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        };
+
+        shuffle(photoOrigins);
+        shuffle(nameTargets);
+
+        const finalCount = Math.min(targetCount, Math.max(420, nameTargets.length));
+        for (let i = 0; i < finalCount; i++) {
+            const origin = photoOrigins.length
+                ? photoOrigins[i % photoOrigins.length]
+                : { x: pr.left + Math.random() * pr.width, y: pr.top + Math.random() * pr.height, r: 25, g: 162, b: 207 };
+            const target = nameTargets.length
+                ? nameTargets[i % nameTargets.length]
+                : { x: cw * 0.5, y: ch * 0.5, r: 245, g: 247, b: 250 };
+
+            // Organic radial scatter vector
+            const angle = Math.atan2(origin.y - (pr.top + pr.height * 0.45), origin.x - (pr.left + pr.width * 0.5)) + (Math.random() - 0.5) * 1.1;
+            const dist = (isMobile ? 95 : 190) + Math.random() * (isMobile ? 160 : 280);
+
+            particles.push({
+                // Origin (actual photo pixel!)
+                ox: origin.x, oy: origin.y,
+                or: origin.r, og: origin.g, ob: origin.b,
+                // Scattered mid-air position
+                sx: origin.x + Math.cos(angle) * dist,
+                sy: origin.y + Math.sin(angle) * dist - (Math.random() * 40 - 15),
+                // Exact #heroName pixel target!
+                tx: target.x, ty: target.y,
+                tr: target.r, tg: target.g, tb: target.b,
+                // Live interpolated coords
+                x: origin.x, y: origin.y,
+                size: (isMobile ? 1.7 : 2.1) + Math.random() * 0.85,
+                delay: Math.random() * 0.22
+            });
+        }
+    }
+
+    const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
+    const easeInOutCubic = (t) => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+    function tickParticles(now) {
+        if (!morphCanvas || overlay.classList.contains("is-hidden")) {
+            morphRaf = null;
+            return;
+        }
+        const ctx = morphCanvas.getContext("2d");
+        ctx.clearRect(0, 0, cw, ch);
+
+        // Ambient drifting Cerulean/Rose motes (always whisper-soft)
+        const moteOpacity = morphPhase === "hold" ? 0.25 : 1;
+        for (const m of ambientMotes) {
+            m.x += m.vx;
+            m.y += m.vy;
+            if (m.y < -10) { m.y = ch + 10; m.x = Math.random() * cw; }
+            if (m.x < -10) m.x = cw + 10;
+            if (m.x > cw + 10) m.x = -10;
+            ctx.fillStyle = `rgba(${m.col},${m.a * moteOpacity})`;
+            ctx.beginPath();
+            ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        // Photo -> Scatter -> Assemble directly into REAL #heroName ("JAY APALE")!
+        if (morphPhase === "scatter" || morphPhase === "assemble" || morphPhase === "hold") {
+            const elapsed = (now - phaseStart) / 1000;
+
+            for (let i = 0; i < particles.length; i++) {
+                const p = particles[i];
+                let r, g, b, alpha = 1;
+
+                if (morphPhase === "scatter") {
+                    const local = Math.max(0, Math.min(1, (elapsed - p.delay) / 1.15));
+                    const k = easeOutCubic(local);
+                    p.x = p.ox + (p.sx - p.ox) * k;
+                    p.y = p.oy + (p.sy - p.oy) * k;
+                    // Blend real photo colour gently toward Cerulean/Rose energy while flying
+                    const tint = k * 0.45;
+                    r = Math.round(p.or * (1 - tint) + p.tr * tint);
+                    g = Math.round(p.og * (1 - tint) + p.tg * tint);
+                    b = Math.round(p.ob * (1 - tint) + p.tb * tint);
+                    alpha = 0.25 + k * 0.72;
+                } else if (morphPhase === "assemble") {
+                    const local = Math.max(0, Math.min(1, (elapsed - p.delay * 0.85) / 1.35));
+                    const k = easeInOutCubic(local);
+                    p.x = p.sx + (p.tx - p.sx) * k;
+                    p.y = p.sy + (p.ty - p.sy) * k;
+                    r = Math.round(p.or * (1 - k) + p.tr * k);
+                    g = Math.round(p.og * (1 - k) + p.tg * k);
+                    b = Math.round(p.ob * (1 - k) + p.tb * k);
+                    alpha = 0.96;
+                } else {
+                    // Hold exact locked shape right over real #heroName
+                    p.x = p.tx;
+                    p.y = p.ty;
+                    r = p.tr; g = p.tg; b = p.tb;
+                    alpha = 0.96;
+                }
+
+                ctx.fillStyle = `rgba(${r},${g},${b},${alpha})`;
+                ctx.fillRect(p.x - p.size * 0.5, p.y - p.size * 0.5, p.size, p.size);
+            }
+        }
+
+        morphRaf = requestAnimationFrame(tickParticles);
+    }
+
+    function startMorphLoop() {
+        sizeCanvas();
+        initAmbient();
+        if (!morphRaf) morphRaf = requestAnimationFrame(tickParticles);
+    }
+
+    function stopMorphLoop() {
+        if (morphRaf) {
+            cancelAnimationFrame(morphRaf);
+            morphRaf = null;
+        }
+    }
+
+    /* -----------------------------------------------------------------
+       2. HOMEPAGE COMPLETION & CLEAN UNLOCK
+    ----------------------------------------------------------------- */
+    function ensureHomepageComplete() {
+        document.querySelectorAll(".hero .reveal-hero, .hero .hero-char").forEach((el) => {
+            el.style.opacity = "1";
+            el.style.transform = "none";
+        });
+    }
+
+    let masterTl = null;
+
+    function finishAndReveal(instant) {
+        if (overlay.classList.contains("is-hidden")) return;
+        if (masterTl) {
+            masterTl.kill();
+            masterTl = null;
+        }
+        overlay.style.pointerEvents = "none";
+
+        const done = () => {
+            overlay.classList.add("is-hidden");
+            overlay.style.pointerEvents = "";
+            document.body.classList.remove("intro-locked", "hero-choreograph");
+            stopMorphLoop();
+            ensureHomepageComplete();
+            if (hasGsap && mainHero) window.gsap.set(mainHero, { clearProps: "transform" });
+            window.scrollTo({ top: 0, behavior: "instant" });
+            if (window.ScrollTrigger) setTimeout(() => window.ScrollTrigger.refresh(), 80);
+        };
+
+        if (instant || !hasGsap || prefersReduced) {
+            done();
+            return;
+        }
+
+        ensureHomepageComplete();
+        window.gsap.killTweensOf(overlay);
+        window.gsap.to(overlay, {
+            autoAlpha: 0,
+            duration: 0.72,
+            ease: "power2.inOut",
+            onComplete: done
+        });
+    }
+
+    function resetAll() {
+        morphPhase = "ambient";
+        particles = [];
+        if (!hasGsap) return;
+        window.gsap.killTweensOf([
+            overlay, ambientRing, monogram, skipBtn, wordJava, wordDev,
+            portraitWrap, portraitAura, photoNeon, photoReal, scanBeam,
+            introIdentity, introName, introRole, introTagline, timelineFill
+        ]);
+        window.gsap.set(overlay, { autoAlpha: 1 });
+        window.gsap.set(ambientRing, { opacity: 0, scale: 0.88 });
+        window.gsap.set(monogram, { opacity: 0, y: -8 });
+        window.gsap.set(skipBtn, { opacity: 1 });
+        window.gsap.set(wordJava, { opacity: 0, x: -60 });
+        window.gsap.set(wordDev, { opacity: 0, x: 60 });
+        window.gsap.set(portraitWrap, { opacity: 1, scale: 1.02 });
+        window.gsap.set(portraitAura, { opacity: 0, scale: 0.9 });
+        window.gsap.set(photoNeon, { opacity: 1, clipPath: "inset(0% 0% 100% 0%)" });
+        window.gsap.set(photoReal, { opacity: 0 });
+        window.gsap.set(scanBeam, { opacity: 0, top: "0%" });
+        window.gsap.set(introIdentity, { opacity: 1, y: 0 });
+        window.gsap.set([introName, introRole, introTagline], { opacity: 0, y: 14 });
+        window.gsap.set(timelineFill, { width: "0%" });
+    }
+
+    function playCinema() {
+        if (prefersReduced || !hasGsap) {
+            finishAndReveal(true);
+            return;
+        }
+
+        ensureHomepageComplete();
+        overlay.classList.remove("is-hidden");
+        document.body.classList.add("intro-locked", "hero-choreograph");
+        window.scrollTo({ top: 0, behavior: "instant" });
+
+        resetAll();
+        startMorphLoop();
+
+        if (masterTl) {
+            masterTl.kill();
+            masterTl = null;
+        }
+        masterTl = window.gsap.timeline();
+
+        // Thin continuous bottom progress bar (~7.8s total crisp pacing!)
+        masterTl.to(timelineFill, { width: "100%", duration: 7.7, ease: "none" }, 0);
+
+        // SCENE 1 (0.0s -> 3.6s): Outer contour scan -> Real full-colour photo (full top headroom!)
+        masterTl
+            .to(monogram, { opacity: 1, y: 0, duration: 0.55, ease: "power2.out" }, 0.12)
+            .to(ambientRing, { opacity: 0.85, scale: 1, duration: 1.15, ease: "power3.out" }, 0.12)
+            .to(portraitAura, { opacity: 0.88, scale: 1, duration: 0.95, ease: "power2.out" }, 0.25)
+            .to(scanBeam, { opacity: 1, duration: 0.15, ease: "power1.in" }, 0.35)
+            .to(photoNeon, { clipPath: "inset(0% 0% 0% 0%)", duration: 1.45, ease: "power2.inOut" }, 0.35)
+            .to(scanBeam, { top: "92%", duration: 1.45, ease: "power2.inOut" }, 0.35)
+            .to(scanBeam, { opacity: 0, duration: 0.22, ease: "power2.out" }, 1.75)
+            .to(portraitWrap, { scale: 1, duration: 1.5, ease: "power3.out" }, 0.35)
+
+            .to(wordJava, { opacity: 1, x: 0, duration: 0.9, ease: "power3.out" }, 1.05)
+            .to(wordDev, { opacity: 1, x: 0, duration: 0.9, ease: "power3.out" }, 1.2)
+
+            .to(photoReal, { opacity: 1, duration: 0.85, ease: "power2.inOut" }, 1.95)
+            .to(photoNeon, { opacity: 0, duration: 0.95, ease: "power2.inOut" }, 2.05)
+            .to(introName, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 2.25)
+            .to(introRole, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 2.42)
+            .to(introTagline, { opacity: 1, y: 0, duration: 0.42, ease: "power2.out" }, 2.58);
+
+        // SCENE 2 (3.65s -> 5.05s): ACTUAL photograph scatters organically into pixels/particles!
+        masterTl
+            .add(() => {
+                samplePortraitAndName();
+                morphPhase = "scatter";
+                phaseStart = performance.now();
+            }, 3.65)
+            .to(introIdentity, { opacity: 0, y: 12, duration: 0.45, ease: "power2.in" }, 3.65)
+            .to([wordJava, wordDev, ambientRing, portraitAura], { opacity: 0, duration: 0.55, ease: "power2.in" }, 3.65)
+            .to(photoReal, { opacity: 0, duration: 0.5, ease: "power2.out" }, 3.68);
+
+        // SCENE 3 (5.05s -> 6.85s): SAME scattered particles fly & rearrange directly into REAL #heroName ("JAY APALE")!
+        masterTl
+            .add(() => {
+                morphPhase = "assemble";
+                phaseStart = performance.now();
+            }, 5.05);
+
+        // SCENE 4 (6.85s -> 7.8s): Hold crisp particle-name for a beat, then seamlessly dissolve into the 100% COMPLETE homepage!
+        masterTl
+            .add(() => {
+                morphPhase = "hold";
+            }, 6.85)
+            .to([monogram, skipBtn], { opacity: 0, duration: 0.35, ease: "power2.in" }, 6.95)
+            .add(() => finishAndReveal(false), 7.12);
+    }
+
+    window.addEventListener("resize", () => {
+        if (!overlay.classList.contains("is-hidden")) sizeCanvas();
+    });
+
+    if (skipBtn) skipBtn.addEventListener("click", () => finishAndReveal(false));
+    document.addEventListener("keydown", (e) => {
+        if (overlay.classList.contains("is-hidden")) return;
+        if (e.key === "Escape") {
+            e.preventDefault();
+            finishAndReveal(false);
+        }
+    });
+
+    if (replayBtn) replayBtn.addEventListener("click", playCinema);
+
+    // Wait for fonts & portrait so pixel sampling hits exact real coordinates!
+    const launch = () => {
+        if (document.fonts && document.fonts.ready) {
+            document.fonts.ready.then(() => playCinema());
+        } else {
+            playCinema();
+        }
+    };
+
+    if (photoReal && !photoReal.complete) {
+        photoReal.addEventListener("load", launch, { once: true });
+        photoReal.addEventListener("error", launch, { once: true });
+    } else {
+        launch();
+    }
+})();

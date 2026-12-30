@@ -314,7 +314,7 @@
                 vx: (Math.random() - 0.5) * 0.24,
                 vy: (Math.random() - 0.5) * 0.24,
                 r: Math.random() * 1.6 + 0.5,
-                hue: i % 3 === 0 ? "56,189,248" : "167,139,250"
+                hue: i % 4 === 0 ? "255,45,149" : "0,123,167"
             });
         }
 
@@ -339,7 +339,7 @@
                         ctx.beginPath();
                         ctx.moveTo(p.x, p.y);
                         ctx.lineTo(q.x, q.y);
-                        ctx.strokeStyle = `rgba(139,92,246,${(1 - dist / 130) * 0.11})`;
+                        ctx.strokeStyle = `rgba(0,123,167,${(1 - dist / 130) * 0.14})`;
                         ctx.lineWidth = 0.7;
                         ctx.stroke();
                     }
@@ -425,13 +425,13 @@
                 return { x: cx + x1 * radius * scale, y: cy + y2 * radius * scale, z: z2 };
             });
 
-            // Edges
+            // Edges (Cerulean Blue -> Neon Rose)
             edges.forEach(([i, j]) => {
                 const a = projected[i], b = projected[j];
-                const alpha = Math.max(0.08, Math.min(0.45, (a.z + b.z + 2) * 0.14));
+                const alpha = Math.max(0.10, Math.min(0.46, (a.z + b.z + 2) * 0.14));
                 const g = ctx.createLinearGradient(a.x, a.y, b.x, b.y);
-                g.addColorStop(0, `rgba(139,92,246,${alpha})`);
-                g.addColorStop(1, `rgba(56,189,248,${alpha})`);
+                g.addColorStop(0, `rgba(0,123,167,${alpha})`);
+                g.addColorStop(1, `rgba(255,45,149,${alpha * 0.72})`);
                 ctx.beginPath();
                 ctx.moveTo(a.x, a.y);
                 ctx.lineTo(b.x, b.y);
@@ -440,13 +440,14 @@
                 ctx.stroke();
             });
 
-            // Glowing vertices
+            // Glowing vertices (Cerulean Blue dominant, Neon Rose accent)
             projected.forEach((p, idx) => {
                 const size = 2.2 + (p.z + 1) * 1.4;
                 ctx.beginPath();
                 ctx.arc(p.x, p.y, size, 0, Math.PI * 2);
-                ctx.fillStyle = idx % 2 === 0 ? "rgba(167,139,250,0.85)" : "rgba(56,189,248,0.85)";
-                ctx.shadowColor = idx % 2 === 0 ? "#8B5CF6" : "#38BDF8";
+                const isRose = idx % 3 === 0;
+                ctx.fillStyle = isRose ? "rgba(255,45,149,0.88)" : "rgba(25,162,207,0.88)";
+                ctx.shadowColor = isRose ? "#FF2D95" : "#007BA7";
                 ctx.shadowBlur = 12;
                 ctx.fill();
             });
@@ -500,7 +501,7 @@
                     ctx.beginPath();
                     ctx.moveTo(a.x, a.y);
                     ctx.lineTo(b.x, b.y);
-                    ctx.strokeStyle = involvesHover ? "rgba(56,189,248,0.45)" : "rgba(139,92,246,0.14)";
+                    ctx.strokeStyle = involvesHover ? "rgba(255,45,149,0.48)" : "rgba(0,123,167,0.20)";
                     ctx.lineWidth = involvesHover ? 1.5 : 0.9;
                     ctx.stroke();
                 }
@@ -657,15 +658,15 @@
                 ctx.moveTo(na.x * w, na.y * h);
                 ctx.lineTo(nb.x * w, nb.y * h);
                 if (isBroken && state === "fault") {
-                    ctx.strokeStyle = "rgba(251,113,133,0.45)";
+                    ctx.strokeStyle = "rgba(255,45,149,0.62)";
                     ctx.setLineDash([5, 6]);
-                    ctx.lineWidth = 1.4;
+                    ctx.lineWidth = 1.6;
                 } else if (state === "recovering" && isBackup && !isBroken) {
-                    ctx.strokeStyle = "rgba(52,211,153,0.8)";
+                    ctx.strokeStyle = "rgba(25,162,207,0.88)";
                     ctx.setLineDash([]);
-                    ctx.lineWidth = 2.1;
+                    ctx.lineWidth = 2.2;
                 } else {
-                    ctx.strokeStyle = isBroken ? "rgba(251,191,36,0.22)" : "rgba(56,189,248,0.22)";
+                    ctx.strokeStyle = isBroken ? "rgba(255,45,149,0.20)" : "rgba(0,123,167,0.28)";
                     ctx.setLineDash([]);
                     ctx.lineWidth = 1.1;
                 }
@@ -685,7 +686,7 @@
 
                 ctx.beginPath();
                 ctx.arc(px, py, 2.8, 0, Math.PI * 2);
-                ctx.fillStyle = state === "recovering" && (a >= 6 || b >= 6) ? "#34D399" : "#38BDF8";
+                ctx.fillStyle = state === "recovering" && (a >= 6 || b >= 6) ? "#FF2D95" : "#19A2CF";
                 ctx.shadowColor = ctx.fillStyle;
                 ctx.shadowBlur = 10;
                 ctx.fill();
@@ -697,7 +698,7 @@
                 const nx = n.x * w, ny = n.y * h;
                 const isFault = idx === faultIdx && state === "fault";
                 const isRec = idx === faultIdx && state === "recovering";
-                const color = isFault ? "#FB7185" : isRec ? "#FBBF24" : n.core ? "#8B5CF6" : "#38BDF8";
+                const color = isFault ? "#FF2D95" : isRec ? "#FF6EB5" : n.core ? "#FF2D95" : "#007BA7";
 
                 // Outer ring
                 ctx.beginPath();

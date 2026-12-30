@@ -1,0 +1,388 @@
+/* =====================================================================
+   JAY A. APALE — CLEAN PHOTO -> PARTICLE SCATTER -> "JAY APALE" MORPH
+   Strict 3-Colour System: Jet Black (#0A0A0A) · Cerulean (#007BA7) · Neon Rose (#FF2D95)
+   Full top headroom · Zero sun · Zero neon road · 60fps pure GPU/Canvas
+===================================================================== */
+
+body.intro-locked {
+    overflow: hidden;
+}
+
+body.intro-locked .custom-cursor,
+body.intro-locked .cursor-glow,
+body.intro-locked .back-to-top,
+body.intro-locked .scroll-progress {
+    opacity: 0 !important;
+    pointer-events: none !important;
+}
+
+body.hero-choreograph .hero .reveal-hero,
+body.hero-choreograph .hero .hero-char {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+}
+
+.intro-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 4000;
+    background: #0A0A0A;
+    overflow: hidden;
+    color: #F5F7FA;
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    user-select: none;
+    will-change: opacity;
+}
+
+.intro-overlay.is-hidden {
+    display: none;
+    pointer-events: none;
+}
+
+/* Subtle Jet Black atmosphere with restrained Cerulean & Rose illumination */
+.intro-bg-vignette {
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(ellipse 58% 52% at 44% 48%, rgba(0, 123, 167, 0.18) 0%, transparent 65%),
+        radial-gradient(ellipse 46% 44% at 64% 52%, rgba(255, 45, 149, 0.11) 0%, transparent 64%),
+        linear-gradient(180deg, #060607 0%, #0A0A0A 55%, #070708 100%);
+    pointer-events: none;
+    z-index: 0;
+}
+
+/* Subtle Background Ring */
+.intro-ambient-ring {
+    position: absolute;
+    left: 50%;
+    top: 46%;
+    width: min(560px, 84vw);
+    height: min(560px, 84vw);
+    transform: translate(-50%, -50%) scale(0.9);
+    border-radius: 50%;
+    border: 1px solid rgba(0, 123, 167, 0.20);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 1;
+}
+
+/* Layered JAVA / DEVELOPER Backdrop Typography */
+.intro-bg-type {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    z-index: 2;
+    line-height: 0.86;
+    text-align: center;
+    padding-bottom: 6vh;
+}
+
+.intro-word {
+    display: block;
+    font-family: 'Space Grotesk', system-ui, sans-serif;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: -0.04em;
+    opacity: 0;
+    will-change: transform, opacity;
+}
+
+.intro-word-java {
+    font-size: clamp(72px, 17vw, 220px);
+    color: rgba(0, 123, 167, 0.10);
+    -webkit-text-stroke: 1.5px rgba(0, 123, 167, 0.72);
+}
+
+.intro-word-dev {
+    font-size: clamp(48px, 12.2vw, 172px);
+    background: linear-gradient(180deg, rgba(255, 45, 149, 0.85) 0%, rgba(255, 45, 149, 0.30) 68%, rgba(0, 123, 167, 0.08) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+/* Portrait Stage — GENEROUS TOP HEADROOM (never cuts hair on any viewport!) */
+.intro-portrait-wrap {
+    position: absolute;
+    left: 50%;
+    top: 44%;
+    transform: translate(-50%, -50%);
+    z-index: 4;
+    width: min(370px, 68vw, 44vh);
+    aspect-ratio: 1234 / 1274;
+    transform-origin: center center;
+    pointer-events: none;
+    will-change: transform, opacity;
+}
+
+.intro-portrait-aura {
+    position: absolute;
+    inset: 4% 4% 12%;
+    border-radius: 50%;
+    background:
+        radial-gradient(circle at 38% 40%, rgba(0, 123, 167, 0.30), transparent 56%),
+        radial-gradient(circle at 64% 52%, rgba(255, 45, 149, 0.18), transparent 58%);
+    filter: blur(28px);
+    opacity: 0;
+    z-index: 0;
+}
+
+.intro-portrait-layer {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center bottom;
+    pointer-events: none;
+}
+
+/* Full-colour photo — full headroom at top, smooth feathered dissolve at bottom */
+.intro-photo-real {
+    z-index: 2;
+    opacity: 0;
+    mask-image: linear-gradient(
+        to bottom,
+        #000 0%,
+        #000 62%,
+        rgba(0, 0, 0, 0.86) 74%,
+        rgba(0, 0, 0, 0.44) 86%,
+        rgba(0, 0, 0, 0.10) 94%,
+        transparent 100%
+    );
+    -webkit-mask-image: linear-gradient(
+        to bottom,
+        #000 0%,
+        #000 62%,
+        rgba(0, 0, 0, 0.86) 74%,
+        rgba(0, 0, 0, 0.44) 86%,
+        rgba(0, 0, 0, 0.10) 94%,
+        transparent 100%
+    );
+    will-change: opacity, transform;
+}
+
+/* Outer-boundary-only Cerulean / Rose contour */
+.intro-photo-neon {
+    z-index: 3;
+    clip-path: inset(0% 0% 100% 0%);
+    -webkit-clip-path: inset(0% 0% 100% 0%);
+    filter: drop-shadow(0 0 10px rgba(0, 123, 167, 0.45));
+    will-change: clip-path, opacity;
+}
+
+.intro-scan-beam {
+    position: absolute;
+    left: -10%;
+    right: -10%;
+    top: 0%;
+    height: 2px;
+    background: linear-gradient(90deg, transparent 0%, rgba(0, 123, 167, 0.55) 18%, #19A2CF 46%, #FF2D95 72%, transparent 100%);
+    box-shadow: 0 0 14px 2px rgba(0, 123, 167, 0.55);
+    opacity: 0;
+    z-index: 5;
+}
+
+/* Pixel-Scatter -> JAY APALE Morph Canvas */
+.intro-morph-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 8;
+}
+
+/* Minimal Top Bar */
+.intro-topbar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 12;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px clamp(20px, 4vw, 48px);
+}
+
+.intro-monogram {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-family: 'Space Grotesk', system-ui, sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.24em;
+    color: rgba(245, 247, 250, 0.8);
+    opacity: 0;
+}
+
+.intro-monogram i {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #FF2D95;
+    box-shadow: 0 0 10px rgba(255, 45, 149, 0.7);
+    display: inline-block;
+}
+
+.intro-skip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    border-radius: 999px;
+    border: 1px solid rgba(0, 123, 167, 0.44);
+    background: rgba(10, 10, 10, 0.68);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    color: rgba(245, 247, 250, 0.9);
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: border-color 0.25s ease, color 0.25s ease, background 0.25s ease;
+}
+
+.intro-skip:hover {
+    color: #fff;
+    border-color: #FF2D95;
+    background: rgba(255, 45, 149, 0.16);
+}
+
+/* Identity Caption cleanly below the portrait (generous vertical clearance!) */
+.intro-identity {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: clamp(30px, 6.5vh, 62px);
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 0 20px;
+    pointer-events: none;
+}
+
+.intro-name {
+    font-family: 'Space Grotesk', system-ui, sans-serif;
+    font-size: clamp(28px, 4.4vw, 48px);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    line-height: 1;
+    color: #F5F7FA;
+    opacity: 0;
+    transform: translateY(14px);
+}
+
+.intro-role {
+    margin-top: 8px;
+    font-family: 'Sora', system-ui, sans-serif;
+    font-size: clamp(12px, 1.3vw, 15.5px);
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    background: linear-gradient(90deg, #19A2CF 0%, #007BA7 52%, #FF2D95 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    opacity: 0;
+    transform: translateY(12px);
+}
+
+.intro-tagline {
+    margin-top: 6px;
+    font-family: 'Inter', system-ui, sans-serif;
+    font-size: clamp(12.5px, 1.15vw, 14px);
+    color: rgba(245, 247, 250, 0.72);
+    opacity: 0;
+    transform: translateY(10px);
+}
+
+/* Subtle bottom hairline progress bar */
+.intro-timeline-bar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+    background: rgba(245, 247, 250, 0.08);
+    z-index: 14;
+}
+
+.intro-timeline-fill {
+    display: block;
+    width: 0%;
+    height: 100%;
+    background: linear-gradient(90deg, #007BA7 0%, #19A2CF 55%, #FF2D95 100%);
+}
+
+/* Replay Intro micro-button in Hero eyebrow row */
+.replay-intro-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 45, 149, 0.34);
+    background: rgba(20, 20, 24, 0.68);
+    color: var(--rose-soft, #FF6EB5);
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 10.5px;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    transition: border-color 0.25s ease, color 0.25s ease, background 0.25s ease;
+}
+
+.replay-intro-btn:hover {
+    color: #fff;
+    border-color: var(--rose, #FF2D95);
+    background: rgba(255, 45, 149, 0.14);
+}
+
+.hero-eyebrow-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+@media (max-width: 920px) {
+    .hero-eyebrow-row { justify-content: center; }
+
+    .intro-portrait-wrap {
+        top: 42%;
+        width: min(320px, 72vw, 40vh);
+    }
+}
+
+@media (max-width: 520px) {
+    .intro-topbar { padding: 16px 18px; }
+    .intro-monogram { font-size: 10.5px; letter-spacing: 0.16em; }
+    .intro-skip { padding: 6px 12px; font-size: 10px; }
+
+    .intro-portrait-wrap {
+        top: 40%;
+        width: min(260px, 74vw, 38vh);
+    }
+
+    .intro-bg-type { padding-bottom: 12vh; }
+    .intro-word-java { font-size: clamp(60px, 19vw, 96px); }
+    .intro-word-dev { font-size: clamp(40px, 13vw, 66px); }
+    .intro-identity { bottom: 32px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .intro-overlay { display: none !important; }
+    body.intro-locked { overflow: auto !important; }
+}
