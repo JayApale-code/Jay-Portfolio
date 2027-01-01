@@ -1,0 +1,158 @@
+/* =====================================================================
+   SELENE-inspired scroll choreography & telemetry layer
+   Non-destructive overlay for Jay Apale's static HTML/CSS/JS portfolio.
+   ===================================================================== */
+
+/* Corner HUD brackets (ported from SELENE index.css) */
+.selene-brackets {
+  background:
+    linear-gradient(currentColor, currentColor) top left / 14px 1px,
+    linear-gradient(currentColor, currentColor) top left / 1px 14px,
+    linear-gradient(currentColor, currentColor) top right / 14px 1px,
+    linear-gradient(currentColor, currentColor) top right / 1px 14px,
+    linear-gradient(currentColor, currentColor) bottom left / 14px 1px,
+    linear-gradient(currentColor, currentColor) bottom left / 1px 14px,
+    linear-gradient(currentColor, currentColor) bottom right / 14px 1px,
+    linear-gradient(currentColor, currentColor) bottom right / 1px 14px;
+  background-repeat: no-repeat;
+}
+
+/* Scroll reveal (ported from SELENE [data-reveal]) */
+[data-selene-reveal] {
+  opacity: 0;
+  transform: translate3d(0, 24px, 0);
+  transition:
+    opacity 0.9s cubic-bezier(0.2, 0.7, 0.1, 1),
+    transform 0.9s cubic-bezier(0.2, 0.7, 0.1, 1);
+}
+[data-selene-reveal].is-in {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-selene-reveal] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* Hero cosmic dust canvas */
+.selene-dust-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 2;
+  will-change: opacity;
+}
+
+/* Hero telemetry HUD */
+.selene-hud {
+  position: absolute;
+  inset: 16px;
+  pointer-events: none;
+  z-index: 3;
+  font-family: 'IBM Plex Mono', ui-monospace, Menlo, monospace;
+  font-size: 0.65rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(201, 204, 211, 0.65);
+  transition: opacity 0.25s ease;
+}
+.selene-hud-frame {
+  position: absolute;
+  inset: 0;
+  color: rgba(111, 182, 255, 0.28);
+}
+.selene-hud-tl {
+  position: absolute;
+  top: 76px;
+  left: 16px;
+  line-height: 1.5;
+}
+.selene-hud-tr {
+  position: absolute;
+  top: 76px;
+  right: 16px;
+  text-align: right;
+  line-height: 1.5;
+}
+.selene-hud-accent {
+  color: #6fb6ff;
+}
+.selene-hud-muted {
+  color: rgba(201, 204, 211, 0.42);
+}
+@media (max-width: 767px) {
+  .selene-hud {
+    display: none;
+  }
+}
+
+/* Hero title smooth scroll parallax target */
+.hero-name {
+  will-change: transform, opacity;
+}
+
+/* Experience timeline capsule marker */
+.selene-capsule-dot {
+  filter: drop-shadow(0 0 8px rgba(111, 182, 255, 0.85));
+  transition: opacity 0.25s ease;
+}
+
+/* Subtle orbit-ring hover accent for cards */
+.selene-orbit-card {
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform 0.45s cubic-bezier(0.2, 0.7, 0.1, 1),
+    box-shadow 0.45s cubic-bezier(0.2, 0.7, 0.1, 1),
+    border-color 0.45s ease;
+}
+.selene-orbit-card:hover {
+  transform: translate3d(0, -6px, 0);
+}
+.selene-orbit-card .selene-orbit-svg {
+  position: absolute;
+  top: -36px;
+  right: -36px;
+  width: 148px;
+  height: 148px;
+  pointer-events: none;
+  color: rgba(111, 182, 255, 0.14);
+  transition: transform 1.2s cubic-bezier(0.2, 0.7, 0.1, 1), color 0.6s ease;
+}
+.selene-orbit-card:hover .selene-orbit-svg {
+  transform: rotate(45deg);
+  color: rgba(111, 182, 255, 0.28);
+}
+
+/* Contact section rising horizon glow (bookends the hero) */
+#contact {
+  position: relative;
+  overflow: hidden;
+}
+.selene-horizon-glow {
+  position: absolute;
+  bottom: -48vw;
+  left: 50%;
+  width: 86vw;
+  height: 86vw;
+  transform: translateX(-50%);
+  border-radius: 9999px;
+  pointer-events: none;
+  z-index: 0;
+  background: radial-gradient(
+    circle at 50% 30%,
+    rgba(111, 182, 255, 0.22),
+    rgba(111, 182, 255, 0.04) 55%,
+    transparent 70%
+  );
+}
+#contact > *:not(.selene-horizon-glow) {
+  position: relative;
+  z-index: 1;
+}
